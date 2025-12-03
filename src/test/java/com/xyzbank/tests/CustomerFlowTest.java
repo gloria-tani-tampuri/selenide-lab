@@ -1,5 +1,6 @@
 package com.xyzbank.tests;
 
+import com.codeborne.selenide.Condition;
 import com.xyzbank.pages.CustomerPage;
 import com.xyzbank.pages.LoginPage;
 import org.junit.jupiter.api.DisplayName;
@@ -10,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class CustomerFlowTest extends BaseTest {
 
     @Test
-    @DisplayName("Customer: deposit, withdraw and check balance")
+    @DisplayName("Customer: login, deposit, withdraw and check balance")
     public void customerDepositWithdrawFlow() {
         LoginPage login = new LoginPage();
         CustomerPage customer = new CustomerPage();
@@ -18,22 +19,23 @@ public class CustomerFlowTest extends BaseTest {
         login.openHome();
         login.goToCustomerLogin();
 
-        // select a customer/account name that exists in the app
+        // Login as Harry Potter
         customer.loginAs("Harry Potter");
+        customer.loginButton().should(Condition.exist);
 
-        // deposit 100
+        // Deposit 100
         customer.deposit("100");
-
-        // simple assertion placeholder — update to check actual element text/format
         String balanceAfterDeposit = customer.balance();
-        assertNotNull(balanceAfterDeposit);
+        assertNotNull(balanceAfterDeposit, "Balance should not be null after deposit");
+        assertFalse(balanceAfterDeposit.isEmpty(), "Balance should not be empty");
 
-        // withdraw 50
+        // Withdraw 50
         customer.withdraw("50");
         String balanceAfterWithdraw = customer.balance();
-        assertNotNull(balanceAfterWithdraw);
+        assertNotNull(balanceAfterWithdraw, "Balance should not be null after withdraw");
+        assertFalse(balanceAfterWithdraw.isEmpty(), "Balance should not be empty");
 
-        // final action: logout
-        customer.logoutButton().click();
+        // Logout
+        customer.logoutButton().should(Condition.exist).click();
     }
 }
